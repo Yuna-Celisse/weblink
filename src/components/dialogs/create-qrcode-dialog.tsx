@@ -9,6 +9,8 @@ import { appState } from "@/libs/state/app-state";
 
 export const createQRCodeDialog = () => {
   const { colorMode } = useColorMode();
+  const currentRoomId =
+    appState.roomStatus.roomId ?? appState.profile.roomId;
   const { open } = createDialog({
     title: () => t("common.scan_qrcode_dialog.title"),
     description: () => (
@@ -18,7 +20,7 @@ export const createQRCodeDialog = () => {
         </span>
         <span class="text-muted-foreground text-sm">
           {t("common.scan_qrcode_dialog.invite", {
-            room: appState.profile.roomId,
+            room: currentRoomId,
           })}
         </span>
       </>

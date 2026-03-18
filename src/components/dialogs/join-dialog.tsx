@@ -206,8 +206,16 @@ export const createRoomDialog = () => {
 };
 
 export const joinUrl = createMemo(() => {
-  const url = new URL(location.origin);
-  url.searchParams.append("id", appState.profile.roomId);
+  const roomId =
+    appState.roomStatus.roomId ?? appState.profile.roomId;
+  const baseUrl = new URL(
+    import.meta.env.BASE_URL,
+    location.origin,
+  );
+  const url = new URL(baseUrl.toString());
+  if (roomId) {
+    url.searchParams.append("id", roomId);
+  }
   if (appState.profile.password)
     url.searchParams.append("pwd", appState.profile.password);
 

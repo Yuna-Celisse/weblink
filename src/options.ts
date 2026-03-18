@@ -57,12 +57,20 @@ export function initializeAppOptions() {
 
     try {
       const parsed = JSON.parse(raw) as Partial<AppOption>;
+
+      const parsedTurns = parsed.servers?.turns;
+      const mergedTurns =
+        parsedTurns && parsedTurns.length > 0
+          ? parsedTurns
+          : defaults.servers.turns;
+
       return {
         ...defaults,
         ...parsed,
         servers: {
           ...defaults.servers,
           ...(parsed.servers ?? {}),
+          turns: mergedTurns,
         },
       } satisfies AppOption;
     } catch (err) {

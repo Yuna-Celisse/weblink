@@ -113,6 +113,9 @@ export function stringifyTurnServers(
     .join("\n");
 }
 
+const DEFAULT_TURN_SERVERS =
+  "turn:127.0.0.1:3478|nbtca|nwdc|longterm";
+
 function buildDefaultWebsocketUrl(): string | undefined {
   const envUrl =
     import.meta.env.VITE_WEBSOCKET_URL ??
@@ -172,7 +175,8 @@ export const getDefaultAppOptions = () => {
       stuns:
         import.meta.env.VITE_STUN_SERVERS?.split(",") ?? [],
       turns: parseTurnServers(
-        import.meta.env.VITE_TURN_SERVERS ?? "",
+        import.meta.env.VITE_TURN_SERVERS ??
+          DEFAULT_TURN_SERVERS,
       ),
     },
     relayOnly: false,
