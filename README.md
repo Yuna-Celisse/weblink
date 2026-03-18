@@ -59,6 +59,10 @@ Modify the `docker-compose.yaml` file to set the correct environment variables. 
 docker compose up -d
 ```
 
+For Docker/reverse-proxy deployments, it is recommended to set `VITE_WEBSOCKET_URL` to `/ws` (same-origin proxy path). This avoids abnormal websocket closes (for example code `1006`) caused by incorrect host/protocol settings.
+
+If your site is served over HTTPS, ensure the final websocket endpoint is `wss://<your-domain>/ws`.
+
 To enable SSL you need to provide the SSL certificate `server.crt` and key `server.pem` files in the `docker/ssl` directory. And run the following command:
 
 ```bash

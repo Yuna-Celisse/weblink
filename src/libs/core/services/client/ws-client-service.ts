@@ -68,6 +68,57 @@ export class WebSocketClientService
       websocketUrl ?? import.meta.env.VITE_WEBSOCKET_URL;
   }
 
+  private resolveWebSocketUrl(): URL {
+    const rawUrl = this.websocketUrl?.trim();
+    if (!rawUrl) {
+      throw new Error(
+        "[WebSocketClientService] websocket url is empty",
+      );
+    }
+
+    let wsUrl: URL;
+    try {
+      const base =
+        typeof window !== "undefined"
+          ? window.location.origin
+          : undefined;
+      wsUrl = base
+        ? new URL(rawUrl, base)
+        : new URL(rawUrl);
+    } catch {
+      throw new Error(
+        `[WebSocketClientService] invalid websocket url: ${rawUrl}`,
+      );
+    }
+
+    // Accept http(s) values and normalize them to ws(s).
+    if (wsUrl.protocol === "http:") {
+      wsUrl.protocol = "ws:";
+    } else if (wsUrl.protocol === "https:") {
+      wsUrl.protocol = "wss:";
+    }
+
+    if (
+      wsUrl.protocol !== "ws:" &&
+      wsUrl.protocol !== "wss:"
+    ) {
+      throw new Error(
+        `[WebSocketClientService] unsupported websocket protocol: ${wsUrl.protocol}`,
+      );
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      window.location.protocol === "https:" &&
+      wsUrl.protocol === "ws:" &&
+      wsUrl.host === window.location.host
+    ) {
+      wsUrl.protocol = "wss:";
+    }
+
+    return wsUrl;
+  }
+
   private setStatus(
     status: "connecting" | "connected" | "disconnected",
   ) {
@@ -126,7 +177,7 @@ export class WebSocketClientService
       }
     }
 
-    const wsUrl = new URL(this.websocketUrl);
+    const wsUrl = this.resolveWebSocketUrl();
 
     wsUrl.searchParams.append("room", this.roomId);
     if (this.password) {
@@ -144,6 +195,9 @@ export class WebSocketClientService
       }
     }
 
+    console.info(
+      `[WebSocketClientService] connect to ${wsUrl.toString()}`,
+    );
     const socket = new WebSocket(wsUrl);
     const setupListeners = (socket: WebSocket) => {
       if (this.controller) {

@@ -61,6 +61,10 @@ bun build
 docker compose up -d
 ```
 
+建议将 `VITE_WEBSOCKET_URL` 配置为 `/ws`（同源反向代理路径），避免在 Docker/反向代理场景下因为 `ws://` 或域名配置错误导致连接异常关闭（如 `1006`）。
+
+如果页面使用 HTTPS，请确保最终连接为 `wss://<你的域名>/ws`。
+
 启用 SSL 时，需要提供 SSL 证书 `server.crt` 和密钥 `server.pem` 文件在 `docker/ssl` 目录下，然后运行以下命令：
 
 ```bash

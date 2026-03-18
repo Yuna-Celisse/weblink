@@ -113,11 +113,30 @@ export function stringifyTurnServers(
     .join("\n");
 }
 
+function buildDefaultWebsocketUrl(): string | undefined {
+  const envUrl =
+    import.meta.env.VITE_WEBSOCKET_URL ??
+    (typeof window !== "undefined"
+      ? (window as any).env?.VITE_WEBSOCKET_URL
+      : undefined);
+
+  if (envUrl && envUrl.trim() !== "") {
+    return envUrl;
+  }
+
+  if (typeof window === "undefined") {
+    return undefined;
+  }
+
+  const protocol =
+    window.location.protocol === "https:"
+      ? "wss:"
+      : "ws:";
+  return `${protocol}//${window.location.host}/ws`;
+}
+
 export const defaultWebsocketUrl =
-  import.meta.env.VITE_WEBSOCKET_URL ??
-  (typeof window !== "undefined"
-    ? (window as any).env?.VITE_WEBSOCKET_URL
-    : undefined);
+  buildDefaultWebsocketUrl();
 
 export const localeOptionsMap = languages as Record<
   Locale,
