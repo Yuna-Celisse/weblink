@@ -1,13 +1,7 @@
 services:
   weblink:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        # Use same-origin websocket path by default.
-        # For HTTPS deployment, this will resolve to wss://<your-domain>/ws.
-        - VITE_WEBSOCKET_URL=/ws
-        - VITE_STUN_SERVERS=stun:stun.l.google.com,stun:stun1.l.google.com
+    image: ${WEBLINK_IMAGE:-ghcr.io/yuna-celisse/weblink:edge}
+    pull_policy: always
     ports:
       - "8080:80"
       - "443:443"
